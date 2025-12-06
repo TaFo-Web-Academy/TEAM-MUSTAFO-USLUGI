@@ -13,6 +13,7 @@
             --text: #ffffff;
             --cyan: #60a5fa;
             --purple: #c084fc;
+            --pink: #ec4899;
             --glass: rgba(255, 255, 255, 0.05);
             --border: rgba(255, 255, 255, 0.1);
         }
@@ -51,6 +52,18 @@
             mix-blend-mode: difference;
         }
 
+        .cursor-trail {
+            width: 6px;
+            height: 6px;
+            background: var(--cyan);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
         /* LOADING SCREEN */
         #loading {
             position: fixed;
@@ -60,8 +73,10 @@
             height: 100%;
             background: var(--bg);
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
+            gap: 20px;
             z-index: 9998;
             transition: opacity 0.5s ease;
         }
@@ -71,12 +86,25 @@
             height: 80px;
             border: 3px solid var(--border);
             border-top: 3px solid var(--cyan);
+            border-right: 3px solid var(--purple);
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }
 
+        .loading-text {
+            font-size: 1.2rem;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
         @keyframes spin {
             to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
         }
 
         /* HEADER */
@@ -111,6 +139,22 @@
             -webkit-text-fill-color: transparent;
             letter-spacing: 2px;
             text-shadow: 0 0 30px rgba(96, 165, 250, 0.5);
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            transition: width 0.4s ease;
+        }
+
+        .logo:hover::after {
+            width: 100%;
         }
 
         .header-social {
@@ -122,16 +166,31 @@
             color: var(--text);
             font-size: 1.5rem;
             transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .header-social a::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, var(--cyan) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .header-social a:hover::before {
+            opacity: 0.3;
         }
 
         .header-social a:hover {
             color: var(--cyan);
-            transform: translateY(-3px);
-            filter: drop-shadow(0 0 10px var(--cyan));
+            transform: translateY(-3px) scale(1.1);
+            filter: drop-shadow(0 0 15px var(--cyan));
         }
 
-        /* THREE.JS CANVAS */
-        #three-canvas, #particles-canvas {
+        /* CANVASES */
+        #three-canvas, #particles-canvas, #stars-canvas {
             position: fixed;
             top: 0;
             left: 0;
@@ -139,6 +198,22 @@
             height: 100%;
             z-index: 0;
             pointer-events: none;
+        }
+
+        /* FLOATING SHAPES */
+        .floating-shape {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(100px, -100px) rotate(90deg); }
+            50% { transform: translate(0, -200px) rotate(180deg); }
+            75% { transform: translate(-100px, -100px) rotate(270deg); }
         }
 
         /* HERO SECTION */
@@ -158,18 +233,36 @@
             font-size: clamp(2rem, 6vw, 4.5rem);
             font-weight: 900;
             margin-bottom: 1rem;
-            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--cyan));
-            background-size: 200% auto;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
+            background-size: 300% auto;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: gradient-shift 3s ease infinite;
+            animation: gradient-shift 4s ease infinite;
             text-shadow: 0 0 40px rgba(96, 165, 250, 0.5);
+            position: relative;
         }
 
         @keyframes gradient-shift {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
+        }
+
+        .hero-title::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink), var(--cyan));
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 4s ease infinite reverse;
+            opacity: 0.3;
+            filter: blur(2px);
         }
 
         .hero-subtitle {
@@ -199,6 +292,7 @@
         .scroll-indicator i {
             font-size: 2rem;
             color: var(--cyan);
+            filter: drop-shadow(0 0 10px var(--cyan));
         }
 
         @keyframes bounce {
@@ -225,10 +319,31 @@
             font-size: clamp(1.8rem, 4vw, 3rem);
             font-weight: 700;
             margin-bottom: 3rem;
-            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+            border-radius: 10px;
+            animation: pulse-line 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-line {
+            0%, 100% { width: 100px; opacity: 1; }
+            50% { width: 150px; opacity: 0.7; }
         }
 
         .pricing-grid {
@@ -264,10 +379,27 @@
             transition: all 0.6s ease;
         }
 
+        .pricing-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(96, 165, 250, 0.15), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .pricing-card:hover::after {
+            opacity: 1;
+        }
+
         .pricing-card:hover {
             transform: rotateY(10deg) rotateX(5deg) translateY(-20px);
             box-shadow: 0 30px 60px rgba(96, 165, 250, 0.3),
-                        0 0 80px rgba(192, 132, 252, 0.2);
+                        0 0 80px rgba(192, 132, 252, 0.2),
+                        inset 0 0 50px rgba(96, 165, 250, 0.1);
             border-color: var(--cyan);
         }
 
@@ -277,13 +409,19 @@
 
         .card-icon {
             font-size: 3rem;
-            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 1rem;
             display: block;
             filter: drop-shadow(0 0 20px rgba(96, 165, 250, 0.6));
+            animation: icon-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes icon-glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(96, 165, 250, 0.6)); }
+            50% { filter: drop-shadow(0 0 30px rgba(192, 132, 252, 0.8)); }
         }
 
         .card-title {
@@ -296,7 +434,10 @@
         .card-price {
             font-size: 2rem;
             font-weight: 900;
-            color: var(--cyan);
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
             margin-bottom: 1.2rem;
             text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
             transition: all 0.3s ease;
@@ -319,6 +460,21 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .card-features li:nth-child(1) { animation-delay: 0.1s; }
+        .card-features li:nth-child(2) { animation-delay: 0.2s; }
+        .card-features li:nth-child(3) { animation-delay: 0.3s; }
+        .card-features li:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
         .card-features li::before {
@@ -326,12 +482,19 @@
             color: var(--cyan);
             font-weight: bold;
             font-size: 1.1rem;
+            animation: check-bounce 0.6s ease;
+        }
+
+        @keyframes check-bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
         }
 
         .card-button {
             width: 100%;
             padding: 12px;
-            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
+            background-size: 200% auto;
             border: none;
             border-radius: 12px;
             color: var(--text);
@@ -361,6 +524,7 @@
         .card-button:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 30px rgba(96, 165, 250, 0.5);
+            background-position: 100% 0;
         }
 
         .card-button:active::before {
@@ -380,7 +544,7 @@
             font-size: clamp(1.8rem, 4vw, 2.5rem);
             font-weight: 700;
             margin-bottom: 2rem;
-            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            background: linear-gradient(135deg, var(--cyan), var(--purple), var(--pink));
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -485,6 +649,10 @@
             .header {
                 padding: 15px 25px;
             }
+
+            .floating-shape {
+                display: none;
+            }
         }
 
         @media (max-width: 768px) {
@@ -552,7 +720,7 @@
                 cursor: auto;
             }
 
-            .cursor-dot, .cursor-ring {
+            .cursor-dot, .cursor-ring, .cursor-trail {
                 display: none;
             }
 
@@ -593,7 +761,6 @@
             }
         }
 
-        /* TABLET LANDSCAPE */
         @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
             .hero {
                 height: auto;
@@ -606,7 +773,6 @@
             }
         }
 
-        /* IPAD PRO */
         @media (min-width: 1024px) and (max-width: 1366px) {
             .pricing-grid {
                 grid-template-columns: repeat(3, 1fr);
@@ -616,16 +782,14 @@
     </style>
 </head>
 <body>
-    <!-- Loading Screen -->
     <div id="loading">
         <div class="loader"></div>
+        <div class="loading-text">LOADING...</div>
     </div>
 
-    <!-- Custom Cursor -->
     <div class="cursor-dot"></div>
     <div class="cursor-ring"></div>
 
-    <!-- Header -->
     <header class="header" id="header">
         <div class="logo">TEAM MUSTAFO IT</div>
         <div class="header-social">
@@ -638,13 +802,12 @@
         </div>
     </header>
 
-    <!-- Three.js Canvas -->
     <canvas id="three-canvas"></canvas>
     <canvas id="particles-canvas"></canvas>
+    <canvas id="stars-canvas"></canvas>
 
-    <!-- Hero Section -->
     <section class="hero">
-        <h1 class="hero-title glitch">НАШИ УСЛУГИ И ЦЕНЫ</h1>
+        <h1 class="hero-title glitch" data-text="НАШИ УСЛУГИ И ЦЕНЫ">НАШИ УСЛУГИ И ЦЕНЫ</h1>
         <div class="hero-subtitle">
             <span class="typewriter" id="typewriter"></span>
         </div>
@@ -653,17 +816,13 @@
         </div>
     </section>
 
-    <!-- Pricing Section -->
     <section class="pricing">
         <div class="container">
             <h2 class="section-title">Выберите идеальное решение</h2>
-            <div class="pricing-grid" id="pricing-grid">
-                <!-- Cards will be generated by JS -->
-            </div>
+            <div class="pricing-grid" id="pricing-grid"></div>
         </div>
     </section>
 
-    <!-- Footer -->
     <footer class="footer">
         <h2 class="footer-title glitch">Готовы начать проект?</h2>
         <div class="footer-buttons">
@@ -676,13 +835,13 @@
         </div>
     </footer>
 
-    <!-- Scripts -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
     <script>
-        // PRICING DATA
+        const isMobile = window.innerWidth < 768;
+
         const services = [
             {
                 icon: 'fa-code',
@@ -722,7 +881,6 @@
             }
         ];
 
-        // Generate Pricing Cards
         const grid = document.getElementById('pricing-grid');
         services.forEach((service, index) => {
             const card = document.createElement('div');
@@ -736,16 +894,23 @@
                 </ul>
                 <button class="card-button" onclick="handleOrder('${service.title}')">Заказать</button>
             `;
+            
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                card.style.setProperty('--mouse-x', x + '%');
+                card.style.setProperty('--mouse-y', y + '%');
+            });
+            
             grid.appendChild(card);
         });
 
-        // Handle Order
         function handleOrder(service) {
             alert(`Отлично! Свяжитесь с нами для заказа: ${service}`);
             window.open('https://t.me/Mustafo_IT', '_blank');
         }
 
-        // Header Scroll Effect
         const header = document.getElementById('header');
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) {
@@ -755,10 +920,8 @@
             }
         });
 
-        // GSAP + ScrollTrigger
         gsap.registerPlugin(ScrollTrigger);
 
-        // Smooth Scroll with Lenis
         const lenis = new Lenis({
             duration: 1.2,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -771,30 +934,30 @@
         }
         requestAnimationFrame(raf);
 
-        // Custom Cursor
-        const cursorDot = document.querySelector('.cursor-dot');
-        const cursorRing = document.querySelector('.cursor-ring');
-        
-        let mouseX = 0, mouseY = 0;
-        let ringX = 0, ringY = 0;
+        if (!isMobile) {
+            const cursorDot = document.querySelector('.cursor-dot');
+            const cursorRing = document.querySelector('.cursor-ring');
+            
+            let mouseX = 0, mouseY = 0;
+            let ringX = 0, ringY = 0;
 
-        document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            cursorDot.style.left = mouseX + 'px';
-            cursorDot.style.top = mouseY + 'px';
-        });
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cursorDot.style.left = mouseX + 'px';
+                cursorDot.style.top = mouseY + 'px';
+            });
 
-        function animateRing() {
-            ringX += (mouseX - ringX) * 0.15;
-            ringY += (mouseY - ringY) * 0.15;
-            cursorRing.style.left = ringX + 'px';
-            cursorRing.style.top = ringY + 'px';
-            requestAnimationFrame(animateRing);
+            function animateRing() {
+                ringX += (mouseX - ringX) * 0.15;
+                ringY += (mouseY - ringY) * 0.15;
+                cursorRing.style.left = ringX + 'px';
+                cursorRing.style.top = ringY + 'px';
+                requestAnimationFrame(animateRing);
+            }
+            animateRing();
         }
-        animateRing();
 
-        // Typewriter Effect
         const phrases = ['Премиум качество по доступной цене', 'Инновационные технологии', 'Ваш успех - наша цель'];
         let phraseIndex = 0, charIndex = 0, isDeleting = false;
         const typewriter = document.getElementById('typewriter');
@@ -817,7 +980,6 @@
         }
         type();
 
-        // Animate Cards on Scroll
         gsap.utils.toArray('.pricing-card').forEach((card, index) => {
             gsap.to(card, {
                 scrollTrigger: {
@@ -834,83 +996,120 @@
             });
         });
 
-        // THREE.JS SCENE
-        const canvas = document.getElementById('three-canvas');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        if (!isMobile) {
+            const canvas = document.getElementById('three-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        // Create Torus Knot
-        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
-        const material = new THREE.MeshPhysicalMaterial({
-            color: 0x60a5fa,
-            metalness: 0.9,
-            roughness: 0.1,
-            transmission: 0.9,
-            thickness: 5,
-            clearcoat: 1
-        });
-        const torusKnot = new THREE.Mesh(geometry, material);
-        scene.add(torusKnot);
+            const torusGeometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+            const torusMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x60a5fa,
+                metalness: 0.9,
+                roughness: 0.1,
+                transmission: 0.9,
+                thickness: 5,
+                clearcoat: 1
+            });
+            const torusKnot = new THREE.Mesh(torusGeometry, torusMaterial);
+            scene.add(torusKnot);
 
-        // Lights
-        const light1 = new THREE.PointLight(0x60a5fa, 2, 100);
-        light1.position.set(20, 20, 20);
-        scene.add(light1);
+            const sphereGeometry = new THREE.SphereGeometry(5, 32, 32);
+            const sphereMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0xc084fc,
+                metalness: 0.8,
+                roughness: 0.2,
+                transmission: 0.8,
+                thickness: 3,
+                clearcoat: 0.8
+            });
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            sphere.position.set(-25, 15, -20);
+            scene.add(sphere);
 
-        const light2 = new THREE.PointLight(0xc084fc, 2, 100);
-        light2.position.set(-20, -20, -20);
-        scene.add(light2);
+            const boxGeometry = new THREE.BoxGeometry(8, 8, 8);
+            const boxMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0xec4899,
+                metalness: 0.7,
+                roughness: 0.3,
+                clearcoat: 0.9
+            });
+            const box = new THREE.Mesh(boxGeometry, boxMaterial);
+            box.position.set(25, -15, -20);
+            scene.add(box);
 
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
-        scene.add(ambientLight);
+            const light1 = new THREE.PointLight(0x60a5fa, 2, 100);
+            light1.position.set(20, 20, 20);
+            scene.add(light1);
 
-        camera.position.z = 50;
+            const light2 = new THREE.PointLight(0xc084fc, 2, 100);
+            light2.position.set(-20, -20, -20);
+            scene.add(light2);
 
-        // Mouse Movement
-        let targetX = 0, targetY = 0;
-        document.addEventListener('mousemove', (e) => {
-            targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-            targetY = (e.clientY / window.innerHeight - 0.5) * 2;
-        });
+            const light3 = new THREE.PointLight(0xec4899, 1.5, 100);
+            light3.position.set(0, 20, -20);
+            scene.add(light3);
 
-        // Animation Loop
-        function animate() {
-            requestAnimationFrame(animate);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
 
-            torusKnot.rotation.x += 0.005;
-            torusKnot.rotation.y += 0.005;
+            camera.position.z = 50;
 
-            camera.position.x += (targetX * 5 - camera.position.x) * 0.05;
-            camera.position.y += (-targetY * 5 - camera.position.y) * 0.05;
-            camera.lookAt(scene.position);
+            let targetX = 0, targetY = 0;
+            document.addEventListener('mousemove', (e) => {
+                targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+                targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
 
-            renderer.render(scene, camera);
+            function animate() {
+                requestAnimationFrame(animate);
+
+                torusKnot.rotation.x += 0.005;
+                torusKnot.rotation.y += 0.005;
+
+                sphere.rotation.x += 0.003;
+                sphere.rotation.y += 0.004;
+
+                box.rotation.x += 0.004;
+                box.rotation.y += 0.003;
+
+                camera.position.x += (targetX * 5 - camera.position.x) * 0.05;
+                camera.position.y += (-targetY * 5 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
         }
-        animate();
 
-        // Particles Canvas
         const particlesCanvas = document.getElementById('particles-canvas');
         const particlesCtx = particlesCanvas.getContext('2d');
         particlesCanvas.width = window.innerWidth;
         particlesCanvas.height = window.innerHeight;
 
         const particles = [];
-        for (let i = 0; i < 100; i++) {
+        const particleCount = isMobile ? 50 : 150;
+        for (let i = 0; i < particleCount; i++) {
             particles.push({
                 x: Math.random() * particlesCanvas.width,
                 y: Math.random() * particlesCanvas.height,
                 vx: (Math.random() - 0.5) * 0.5,
                 vy: (Math.random() - 0.5) * 0.5,
-                size: Math.random() * 2
+                size: Math.random() * 2,
+                color: ['rgba(96, 165, 250, 0.5)', 'rgba(192, 132, 252, 0.5)', 'rgba(236, 72, 153, 0.5)'][Math.floor(Math.random() * 3)]
             });
         }
 
         function drawParticles() {
             particlesCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
-            particlesCtx.fillStyle = 'rgba(96, 165, 250, 0.5)';
             
             particles.forEach(p => {
                 p.x += p.vx;
@@ -919,32 +1118,81 @@
                 if (p.x < 0 || p.x > particlesCanvas.width) p.vx *= -1;
                 if (p.y < 0 || p.y > particlesCanvas.height) p.vy *= -1;
                 
+                particlesCtx.fillStyle = p.color;
                 particlesCtx.beginPath();
                 particlesCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
                 particlesCtx.fill();
+            });
+
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < 100) {
+                        particlesCtx.strokeStyle = `rgba(96, 165, 250, ${0.2 * (1 - distance / 100)})`;
+                        particlesCtx.lineWidth = 0.5;
+                        particlesCtx.beginPath();
+                        particlesCtx.moveTo(p1.x, p1.y);
+                        particlesCtx.lineTo(p2.x, p2.y);
+                        particlesCtx.stroke();
+                    }
+                });
             });
             
             requestAnimationFrame(drawParticles);
         }
         drawParticles();
 
-        // Window Resize
+        const starsCanvas = document.getElementById('stars-canvas');
+        const starsCtx = starsCanvas.getContext('2d');
+        starsCanvas.width = window.innerWidth;
+        starsCanvas.height = window.innerHeight;
+
+        const stars = [];
+        const starCount = isMobile ? 100 : 200;
+        for (let i = 0; i < starCount; i++) {
+            stars.push({
+                x: Math.random() * starsCanvas.width,
+                y: Math.random() * starsCanvas.height,
+                size: Math.random() * 1.5,
+                speed: Math.random() * 0.5,
+                brightness: Math.random()
+            });
+        }
+
+        function drawStars() {
+            starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+            
+            stars.forEach(star => {
+                star.brightness += star.speed * 0.02;
+                if (star.brightness > 1) star.brightness = 0;
+                
+                starsCtx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
+                starsCtx.beginPath();
+                starsCtx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                starsCtx.fill();
+            });
+            
+            requestAnimationFrame(drawStars);
+        }
+        drawStars();
+
         window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
             particlesCanvas.width = window.innerWidth;
             particlesCanvas.height = window.innerHeight;
+            starsCanvas.width = window.innerWidth;
+            starsCanvas.height = window.innerHeight;
         });
 
-        // Hide Loading Screen
         window.addEventListener('load', () => {
             setTimeout(() => {
                 document.getElementById('loading').style.opacity = '0';
                 setTimeout(() => {
                     document.getElementById('loading').style.display = 'none';
                 }, 500);
-            }, 1000);
+            }, 1500);
         });
     </script>
 </body>
