@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEAM MUSTAFO IT - Наши Услуги</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #000000;
+            --text: #ffffff;
+            --cyan: #60a5fa;
+            --purple: #c084fc;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+
+        .cursor-ring {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--text);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: all 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        /* LOADING SCREEN */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .header.scrolled {
+            padding: 15px 40px;
+            background: rgba(0, 0, 0, 0.95);
+            box-shadow: 0 5px 30px rgba(96, 165, 250, 0.2);
+        }
+
+        .logo {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(96, 165, 250, 0.5);
+        }
+
+        .header-social {
+            display: flex;
+            gap: 20px;
+        }
+
+        .header-social a {
+            color: var(--text);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .header-social a:hover {
+            color: var(--cyan);
+            transform: translateY(-3px);
+            filter: drop-shadow(0 0 10px var(--cyan));
+        }
+
+        /* THREE.JS CANVAS */
+        #three-canvas, #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, var(--cyan), var(--purple), var(--cyan));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+            text-shadow: 0 0 40px rgba(96, 165, 250, 0.5);
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 2rem;
+        }
+
+        .typewriter {
+            border-right: 2px solid var(--cyan);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { border-color: var(--cyan); }
+            51%, 100% { border-color: transparent; }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator i {
+            font-size: 2rem;
+            color: var(--cyan);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* PRICING SECTION */
+        .pricing {
+            min-height: 100vh;
+            padding: 120px 20px 100px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            perspective: 2000px;
+        }
+
+        .pricing-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px 25px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(96, 165, 250, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .pricing-card:hover {
+            transform: rotateY(10deg) rotateX(5deg) translateY(-20px);
+            box-shadow: 0 30px 60px rgba(96, 165, 250, 0.3),
+                        0 0 80px rgba(192, 132, 252, 0.2);
+            border-color: var(--cyan);
+        }
+
+        .pricing-card:hover::before {
+            left: 150%;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            display: block;
+            filter: drop-shadow(0 0 20px rgba(96, 165, 250, 0.6));
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: var(--text);
+        }
+
+        .card-price {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--cyan);
+            margin-bottom: 1.2rem;
+            text-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .pricing-card:hover .card-price {
+            transform: scale(1.1);
+            text-shadow: 0 0 30px rgba(96, 165, 250, 0.8);
+        }
+
+        .card-features {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-features li {
+            padding: 0.6rem 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-features li::before {
+            content: '✓';
+            color: var(--cyan);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .card-button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            border: none;
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .card-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.5);
+        }
+
+        .card-button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* FOOTER */
+        .footer {
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-title {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-button {
+            padding: 15px 40px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .footer-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: var(--cyan);
+            box-shadow: 0 10px 40px rgba(96, 165, 250, 0.4);
+        }
+
+        .footer-button:hover::before {
+            left: 100%;
+        }
+
+        /* GLITCH EFFECT */
+        @keyframes glitch {
+            0% {
+                text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75),
+                           -0.05em -0.025em 0 rgba(0, 255, 0, 0.75),
+                           0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+            14% {
+                text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75),
+                           -0.05em -0.025em 0 rgba(0, 255, 0, 0.75),
+                           0.025em 0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+            15% {
+                text-shadow: -0.05em -0.025em 0 rgba(255, 0, 0, 0.75),
+                           0.025em 0.025em 0 rgba(0, 255, 0, 0.75),
+                           -0.05em -0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+            49% {
+                text-shadow: -0.05em -0.025em 0 rgba(255, 0, 0, 0.75),
+                           0.025em 0.025em 0 rgba(0, 255, 0, 0.75),
+                           -0.05em -0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+            50% {
+                text-shadow: 0.025em 0.05em 0 rgba(255, 0, 0, 0.75),
+                           0.05em 0 0 rgba(0, 255, 0, 0.75),
+                           0 -0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+            99% {
+                text-shadow: 0.025em 0.05em 0 rgba(255, 0, 0, 0.75),
+                           0.05em 0 0 rgba(0, 255, 0, 0.75),
+                           0 -0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+            100% {
+                text-shadow: -0.025em 0 0 rgba(255, 0, 0, 0.75),
+                           -0.025em -0.025em 0 rgba(0, 255, 0, 0.75),
+                           -0.025em -0.05em 0 rgba(0, 0, 255, 0.75);
+            }
+        }
+
+        .glitch:hover {
+            animation: glitch 0.3s infinite;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .pricing-grid {
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 25px;
+            }
+
+            .header {
+                padding: 15px 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+
+            .header-social {
+                gap: 15px;
+            }
+
+            .header-social a {
+                font-size: 1.3rem;
+            }
+
+            .pricing {
+                padding: 100px 15px 80px;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+
+            .pricing-card {
+                padding: 25px 20px;
+            }
+
+            .pricing-card:hover {
+                transform: translateY(-10px);
+            }
+
+            .card-icon {
+                font-size: 2.5rem;
+            }
+
+            .card-title {
+                font-size: 1.3rem;
+            }
+
+            .card-price {
+                font-size: 1.8rem;
+            }
+
+            .card-features li {
+                font-size: 0.85rem;
+                padding: 0.5rem 0;
+            }
+
+            .footer-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .footer-button {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+
+            body {
+                cursor: auto;
+            }
+
+            .cursor-dot, .cursor-ring {
+                display: none;
+            }
+
+            .scroll-indicator {
+                bottom: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pricing-grid {
+                max-width: 340px;
+            }
+
+            .pricing-card {
+                padding: 20px 18px;
+            }
+
+            .card-icon {
+                font-size: 2.2rem;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+            }
+
+            .card-price {
+                font-size: 1.6rem;
+                margin-bottom: 1rem;
+            }
+
+            .card-features li {
+                font-size: 0.8rem;
+            }
+
+            .card-button {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* TABLET LANDSCAPE */
+        @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+            .hero {
+                height: auto;
+                min-height: 100vh;
+                padding: 120px 20px 60px;
+            }
+
+            .pricing {
+                padding: 80px 30px;
+            }
+        }
+
+        /* IPAD PRO */
+        @media (min-width: 1024px) and (max-width: 1366px) {
+            .pricing-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="logo">TEAM MUSTAFO IT</div>
+        <div class="header-social">
+            <a href="https://instagram.com/mustafo_it" target="_blank" title="Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://t.me/Mustafo_IT" target="_blank" title="Telegram">
+                <i class="fab fa-telegram"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Three.js Canvas -->
+    <canvas id="three-canvas"></canvas>
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title glitch">НАШИ УСЛУГИ И ЦЕНЫ</h1>
+        <div class="hero-subtitle">
+            <span class="typewriter" id="typewriter"></span>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing">
+        <div class="container">
+            <h2 class="section-title">Выберите идеальное решение</h2>
+            <div class="pricing-grid" id="pricing-grid">
+                <!-- Cards will be generated by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <h2 class="footer-title glitch">Готовы начать проект?</h2>
+        <div class="footer-buttons">
+            <a href="https://instagram.com/mustafo_it" target="_blank" class="footer-button">
+                <i class="fab fa-instagram"></i> Instagram
+            </a>
+            <a href="https://t.me/Mustafo_IT" target="_blank" class="footer-button">
+                <i class="fab fa-telegram"></i> Telegram
+            </a>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+    <script>
+        // PRICING DATA
+        const services = [
+            {
+                icon: 'fa-code',
+                title: 'Веб-разработка',
+                price: 'от $10+',
+                features: ['React/Next.js', 'Адаптивный дизайн', 'SEO оптимизация', 'Быстрая загрузка']
+            },
+            {
+                icon: 'fa-robot',
+                title: 'Telegram-боты',
+                price: 'от $10+',
+                features: ['Автоматизация', 'Большие системы', 'AI интеграция', 'Панель управления']
+            },
+            {
+                icon: 'fa-brain',
+                title: 'AI-решения',
+                price: 'от $5+',
+                features: ['Cloude Sonnet / GPT-5.1 интеграция', 'Обработка данных', 'ML модели', 'Автоматизация']
+            },
+            {
+                icon: 'fa-paint-brush',
+                title: 'UI/UX дизайн',
+                price: 'от $26+',
+                features: ['Figma прототипы', 'Брендинг', 'Анимации', 'Пользовательский опыт']
+            },
+            {
+                icon: 'fa-mobile-alt',
+                title: 'Мобильные приложения',
+                price: 'от $100+',
+                features: ['iOS/Android', 'React Native', 'Backend', 'Push уведомления']
+            },
+            {
+                icon: 'fa-share-alt',
+                title: 'SMM-продвижение',
+                price: 'от $25+',
+                features: ['Контент-план', 'Таргетинг', 'Аналитика', 'Комьюнити менеджмент']
+            }
+        ];
+
+        // Generate Pricing Cards
+        const grid = document.getElementById('pricing-grid');
+        services.forEach((service, index) => {
+            const card = document.createElement('div');
+            card.className = 'pricing-card';
+            card.innerHTML = `
+                <i class="fas ${service.icon} card-icon"></i>
+                <h3 class="card-title">${service.title}</h3>
+                <div class="card-price">${service.price}</div>
+                <ul class="card-features">
+                    ${service.features.map(f => `<li>${f}</li>`).join('')}
+                </ul>
+                <button class="card-button" onclick="handleOrder('${service.title}')">Заказать</button>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Handle Order
+        function handleOrder(service) {
+            alert(`Отлично! Свяжитесь с нами для заказа: ${service}`);
+            window.open('https://t.me/Mustafo_IT', '_blank');
+        }
+
+        // Header Scroll Effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // GSAP + ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Smooth Scroll with Lenis
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorRing = document.querySelector('.cursor-ring');
+        
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        function animateRing() {
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            cursorRing.style.left = ringX + 'px';
+            cursorRing.style.top = ringY + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        // Typewriter Effect
+        const phrases = ['Премиум качество по доступной цене', 'Инновационные технологии', 'Ваш успех - наша цель'];
+        let phraseIndex = 0, charIndex = 0, isDeleting = false;
+        const typewriter = document.getElementById('typewriter');
+
+        function type() {
+            const current = phrases[phraseIndex];
+            typewriter.textContent = isDeleting ? 
+                current.substring(0, charIndex--) : current.substring(0, ++charIndex);
+            
+            if (!isDeleting && charIndex === current.length) {
+                isDeleting = true;
+                setTimeout(type, 2000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                setTimeout(type, 500);
+            } else {
+                setTimeout(type, isDeleting ? 50 : 100);
+            }
+        }
+        type();
+
+        // Animate Cards on Scroll
+        gsap.utils.toArray('.pricing-card').forEach((card, index) => {
+            gsap.to(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 80%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.8,
+                delay: index * 0.15,
+                ease: 'power3.out'
+            });
+        });
+
+        // THREE.JS SCENE
+        const canvas = document.getElementById('three-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Create Torus Knot
+        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+        const material = new THREE.MeshPhysicalMaterial({
+            color: 0x60a5fa,
+            metalness: 0.9,
+            roughness: 0.1,
+            transmission: 0.9,
+            thickness: 5,
+            clearcoat: 1
+        });
+        const torusKnot = new THREE.Mesh(geometry, material);
+        scene.add(torusKnot);
+
+        // Lights
+        const light1 = new THREE.PointLight(0x60a5fa, 2, 100);
+        light1.position.set(20, 20, 20);
+        scene.add(light1);
+
+        const light2 = new THREE.PointLight(0xc084fc, 2, 100);
+        light2.position.set(-20, -20, -20);
+        scene.add(light2);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+
+        camera.position.z = 50;
+
+        // Mouse Movement
+        let targetX = 0, targetY = 0;
+        document.addEventListener('mousemove', (e) => {
+            targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+            targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            torusKnot.rotation.x += 0.005;
+            torusKnot.rotation.y += 0.005;
+
+            camera.position.x += (targetX * 5 - camera.position.x) * 0.05;
+            camera.position.y += (-targetY * 5 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Particles Canvas
+        const particlesCanvas = document.getElementById('particles-canvas');
+        const particlesCtx = particlesCanvas.getContext('2d');
+        particlesCanvas.width = window.innerWidth;
+        particlesCanvas.height = window.innerHeight;
+
+        const particles = [];
+        for (let i = 0; i < 100; i++) {
+            particles.push({
+                x: Math.random() * particlesCanvas.width,
+                y: Math.random() * particlesCanvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2
+            });
+        }
+
+        function drawParticles() {
+            particlesCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+            particlesCtx.fillStyle = 'rgba(96, 165, 250, 0.5)';
+            
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                
+                if (p.x < 0 || p.x > particlesCanvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > particlesCanvas.height) p.vy *= -1;
+                
+                particlesCtx.beginPath();
+                particlesCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                particlesCtx.fill();
+            });
+            
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        // Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            particlesCanvas.width = window.innerWidth;
+            particlesCanvas.height = window.innerHeight;
+        });
+
+        // Hide Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loading').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                }, 500);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
